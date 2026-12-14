@@ -68,11 +68,11 @@ small{font-size:13px;color:var(--soft);flex:1 1 100%}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>
 {
-const VER='6bb2bf3d',BYTES=1760911;
+const VER='711b1f4d',BYTES=1895972;
 const $=i=>document.getElementById(i), FT=.3048;
 const fail=t=>{$('msg').textContent=t;$('bar').parentNode.hidden=true};
 const LAYERS=['roof','trees','fences','kitchen','furniture','shade','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
-const PAT={'Shingles':2,'Roof tile':2,'Fence':4,'Stone':6,'Pavers':8,'Lawn':9,'Mulch':10,'Leaves':11,'Stucco':12,'Counter':12,'Dry vine':10,'Dry leaves':11,'Yellow leaves':11,'Palm leaves':11,'Lattice':14,'Pool tile':13,'Flagstone':6,'Deck':15,'Concrete':12,'Pale concrete':12};
+const PAT={'Shingles':2,'Roof tile':2,'Fence':4,'Stone':6,'Pavers':8,'Lawn':9,'Mulch':10,'Leaves':11,'Stucco':12,'Counter':12,'Dry vine':10,'Dry leaves':11,'Yellow leaves':11,'Palm leaves':11,'Groundcover':11,'Lattice':14,'Pool tile':13,'Flagstone':6,'Deck':15,'Concrete':12,'Pale concrete':12};
 const GL=`
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n*7.1+3.3));}
@@ -135,7 +135,7 @@ const start=()=>{
   try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){fail("This browser can't show 3D graphics. Try another browser or turn on hardware acceleration.");return}
   renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.86;
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false;
-  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.06,500);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.15,400);
   // a plain sky-over-ground surround, used only for window reflections
   const es=new THREE.Scene(),dome=(c,y)=>es.add(new THREE.Mesh(new THREE.SphereGeometry(20,24,12,0,7,y[0],y[1]),new THREE.MeshBasicMaterial({color:c,side:THREE.BackSide})));
   dome(0x7fa6cc,[0,1.1]);dome(0xc9d8e4,[1.1,.45]);dome(0x6d6a5e,[1.55,1.6]);
