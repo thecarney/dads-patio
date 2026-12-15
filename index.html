@@ -72,7 +72,7 @@ small{font-size:13px;color:var(--soft);flex:1 1 100%}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>
 {
-const VER='fd049f9b',BYTES=2278301;
+const VER='041a1cb1',BYTES=2548784;
 const $=i=>document.getElementById(i), FT=.3048;
 const fail=t=>{$('msg').textContent=t;$('bar').parentNode.hidden=true};
 const LAYERS=['roof','trees','fences','kitchen','furniture','shade','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
@@ -174,18 +174,21 @@ const start=()=>{
   // a condition is terms joined by &: 'layout:L' (that option is picked), '!' negates
   const active=(t,p=pick)=>!t||t.split('&').every(s=>{const no=s[0]==='!',[g,o]=s.slice(no).split(':');return no!==(p[g]===o)});
   const same=(a,b)=>I.groups.every(g=>a[g.id]===b[g.id]),today=()=>same(pick,first);
-  const lacks=o=>(o.needs||[]).find(n=>pick[n]===first[n]);
+  const lacks=o=>(o.needs||[]).find(n=>pick[n]===first[n])||Object.keys(o.only||{}).find(n=>!o.only[n].includes(pick[n]));
+  const why=o=>{const n=lacks(o);if(!n)return '';const g=I.groups.find(q=>q.id===n),L=(o.only||{})[n];return L?`Only with: ${L.map(i=>g.options.find(q=>q.id===i).name).join(', ')}`:`Pick a ${g.name.toLowerCase()} other than “${g.options[0].name}” first`};
   // new work in orange: all of it while "Highlight choices" is on, or just the piece picked a moment ago
   const HOT=new THREE.MeshStandardMaterial({color:0xa82f06,roughness:.95});
   const tint=()=>{for(const r of recs)r.m.material=r.when&&(changes||hot.some(h=>r.when.split('&').includes(h)))?HOT:r.own;draw()};
   const apply=()=>{
     for(const g of I.groups)if(lacks(g.options.find(o=>o.id===pick[g.id])))pick[g.id]=first[g.id];   // a choice that lost what it needs goes back to the first one
     for(const r of recs)r.m.visible=active(r.when);mix=I.mixes.find(m=>same(m.pick,pick));
-    for(const b of document.querySelectorAll('#picks button')){const g=I.groups[b.dataset.g],o=g.options.find(o=>o.id===b.value),n=lacks(o);b.setAttribute('aria-pressed',pick[g.id]===o.id);b.disabled=!!n;b.title=n?(q=>q.options.length===2?`Pick “${q.options[1].name}” first`:`Pick a ${q.name.toLowerCase()} option first`)(I.groups.find(q=>q.id===n)):''}
+    for(const b of document.querySelectorAll('#picks button')){const g=I.groups[b.dataset.g],o=g.options.find(o=>o.id===b.value),n=lacks(o);b.setAttribute('aria-pressed',pick[g.id]===o.id);b.disabled=!!n;b.title=why(o)}
     history.replaceState(null,'',mix.id==='today'?location.pathname+location.search:'#'+mix.id);$('reset').hidden=mix.id==='today';
     const b=document.createElement('b');b.textContent=mix.name;$('total').replaceChildren(b,mix.id==='today'&&I.groups.length?'. Pick one from each group; any mix works.':'');
     $('pdf').href='floor-plans/'+mix.id+'.pdf?v='+VER;$('pdfs').href='floor-plans/all-floor-plans.pdf?v='+VER;
     $('note').replaceChildren(...I.groups.map(g=>g.options.find(o=>o.id===pick[g.id])).filter(o=>o.note).map(o=>{const p=document.createElement('p'),h=document.createElement('b');h.textContent=o.name+'. ';p.append(h,o.note);return p}));
+    for(const b of $('views').children){const v=I.views.find(v=>v.id===b.value);b.hidden=!!v&&!active(v.when)}   // some views only make sense with some choices
+    if(view&&!active((I.views.find(v=>v.id===view)||{}).when)){if(flat)view=I.views[0].id;else go(I.views[0].id)}
     tint();place();if(flat)sheet();shadows()};
   const choose=(g,id)=>{if(pick[g]===id)return;pick[g]=id;clearTimeout(choose.t);hot=[g+':'+id];apply();choose.t=setTimeout(()=>{hot=[];tint()},1800)};
   const load=p=>{Object.assign(pick,first,p);hot=[];apply()};
@@ -210,6 +213,7 @@ const start=()=>{
     // shadows are sharpest around the patio, so the light aims there
     const T=at(...I.focus,0);sun.target.position.copy(T);sun.position.set(w[0]*c,up,w[2]*c).multiplyScalar(70).add(T);
     sun.color.setRGB(1,.72+.2*low,.48+.34*low);sun.intensity=.75+1.1*low;hemi.intensity=.42+.22*low;
+    const slot=hour<14.5?'a':hour<15.5?'b':'c';if(slot!==pick.sun){pick.sun=slot;if(mix)apply()}   // umbrellas swing and screens drop as the afternoon goes on
     const t=say(hour);$('clock').textContent=t;$('time').setAttribute('aria-valuetext',t);for(const q of $('seasons').children)q.setAttribute('aria-pressed',q.value===season);shadows()};
   $('time').oninput=setSun;
   const zoom=f=>{const o=cam.position.clone().sub(ctl.target);o.setLength(Math.min(ctl.maxDistance,Math.max(ctl.minDistance,o.length()*f)));fly(ctl.target.clone().add(o),ctl.target.clone())};
