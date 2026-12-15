@@ -51,6 +51,27 @@ small{font-size:13px;color:var(--soft);flex:1 1 100%}
 #picks button:disabled{opacity:.45}#warn{background:#b3261e;color:#fff;padding:3px 9px;border-radius:4px;font-size:13px;font-weight:600}
 #sunbox{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}#time{width:min(300px,50vw);accent-color:var(--acc);height:44px}#clock{font-weight:600;font-size:15px;min-width:11ch}
 #flat svg{padding-top:62px}#views{flex-wrap:wrap;right:150px}#tags .util{background:#b4501c;color:#fff}
+/* in-between widths: the menus stay on top, but never squeeze the map below most of the screen */
+@media(min-width:901px) and (max-width:1099px) and (min-height:601px){body{grid-template-rows:auto max(360px,62vh) auto}}
+/* wide screens: every control in a column on the left, the map at full window height beside it. The column scrolls with the page; the map stays put */
+@media(min-width:1100px){
+html,body{height:auto}
+body{display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:100vh;overflow:visible}
+main{grid-column:2;grid-row:1/span 2;position:sticky;top:0;height:100vh;align-self:start}
+header{grid-column:1;grid-row:1;padding:14px 16px 10px;gap:6px 12px}
+footer{grid-column:1;grid-row:2;max-height:none;overflow:visible;padding:6px 16px 16px;gap:12px;align-content:start;align-items:start}
+h1{font-size:26px}header p{font-size:13px}#warn{font-size:12px}
+#picks{margin-top:2px;gap:8px}#picks>fieldset,footer>fieldset{flex:1 1 100%}legend{margin-bottom:4px}
+#picks>fieldset>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#picks button,#picks button:first-child,#picks button:last-child{border-radius:6px;margin:0;padding:5px 9px;font-size:14px;line-height:1.1;min-height:42px}#picks i{font-size:12px}
+#picks>fieldset:first-child>div{grid-template-columns:1fr 1fr 1.25fr}#picks>fieldset:first-child button{padding:5px 7px}
+#sum{margin-top:0;font-size:14px;gap:4px 10px;flex-wrap:nowrap}#sum #total{flex:1}
+#sunbox{gap:4px 12px}#time{flex:1 1 180px;width:auto}#clock{min-width:8ch}
+footer .row{flex-wrap:wrap}footer .row button{min-height:38px;padding:0 11px;font-size:14px}
+#note{columns:1}#note p{margin-bottom:8px}
+}
+/* phones and small tablets: the options sit in a grid, so a long group never runs off the side */
+@media(max-width:900px){#picks>fieldset{flex:1 1 100%}#picks>fieldset>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}#picks button,#picks button:first-child,#picks button:last-child{border-radius:6px;margin:0;padding:6px 10px;line-height:1.15}}
 </style></head><body>
 <header><h1 id="title">Backyard kitchen</h1><span id="warn" hidden>Placeholder yard, not a real property</span><p id="how"><span class="mouse">Drag to turn, right-drag to move, scroll to zoom. Double-click a spot to center on it.</span><span class="touch">One finger turns, two fingers move and zoom. Double-tap a spot to center on it.</span></p><div id="picks"></div><div id="sum" aria-live="polite"><span id="total"></span><button id="reset" type="button">Back to today</button></div></header>
 <main>
