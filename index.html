@@ -194,6 +194,8 @@ const start=()=>{
   const place=()=>{const w=main.clientWidth,h=main.clientHeight,v=new THREE.Vector3();for(const {e,p,k,w} of tags){v.copy(p).project(cam);const on=(k?groups.utilities.visible:names&&active(w))&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;e.hidden=!on;if(on)e.style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`}};
   // a condition is terms joined by &: 'layout:L' (that option is picked), '!' negates
   const active=(t,p=pick)=>!t||t.split('&').every(s=>{const no=s[0]==='!',[g,o]=s.slice(no).split(':');return no!==(p[g]===o)});
+  // on-screen order only: I.groups keeps its own order, because links and PDF names are built from it
+  const ORDER=['base','kitchen','dining','shade'],shown=()=>[...I.groups].sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id)),chosen=()=>shown().map(g=>g.options.find(o=>o.id===pick[g.id]));
   const same=(a,b)=>I.groups.every(g=>a[g.id]===b[g.id]),today=()=>same(pick,first);
   const lacks=o=>(o.needs||[]).find(n=>pick[n]===first[n])||Object.keys(o.only||{}).find(n=>!o.only[n].includes(pick[n]));
   const why=o=>{const n=lacks(o);if(!n)return '';const g=I.groups.find(q=>q.id===n),L=(o.only||{})[n];return L?`Only with: ${L.map(i=>g.options.find(q=>q.id===i).name).join(', ')}`:`Pick a ${g.name.toLowerCase()} other than “${g.options[0].name}” first`};
@@ -205,9 +207,9 @@ const start=()=>{
     for(const r of recs)r.m.visible=active(r.when);mix=I.mixes.find(m=>same(m.pick,pick));
     for(const b of document.querySelectorAll('#picks button')){const g=I.groups[b.dataset.g],o=g.options.find(o=>o.id===b.value),n=lacks(o);b.setAttribute('aria-pressed',pick[g.id]===o.id);b.disabled=!!n;b.title=why(o)}
     history.replaceState(null,'',mix.id==='today'?location.pathname+location.search:'#'+mix.id);$('reset').hidden=mix.id==='today';
-    const b=document.createElement('b');b.textContent=mix.name;$('total').replaceChildren(b,mix.id==='today'&&I.groups.length?'. Pick one from each group; any mix works.':'');
+    const b=document.createElement('b');b.textContent=mix.id==='today'?mix.name:chosen().filter(o=>!Object.values(first).includes(o.id)).map(o=>o.name).join(' + ');$('total').replaceChildren(b,mix.id==='today'&&I.groups.length?'. Pick one from each group; any mix works.':'');
     $('pdf').href='floor-plans/'+mix.id+'.pdf?v='+VER;$('pdfs').href='floor-plans/all-floor-plans.pdf?v='+VER;
-    $('note').replaceChildren(...I.groups.map(g=>g.options.find(o=>o.id===pick[g.id])).filter(o=>o.note).map(o=>{const p=document.createElement('p'),h=document.createElement('b');h.textContent=o.name+'. ';p.append(h,o.note);return p}));
+    $('note').replaceChildren(...chosen().filter(o=>o.note).map(o=>{const p=document.createElement('p'),h=document.createElement('b');h.textContent=o.name+'. ';p.append(h,o.note);return p}));
     for(const b of $('views').children){const v=I.views.find(v=>v.id===b.value);b.hidden=!!v&&!active(v.when)}   // some views only make sense with some choices
     if(view&&!active((I.views.find(v=>v.id===view)||{}).when)){if(flat)view=I.views[0].id;else go(I.views[0].id)}
     tint();place();if(flat)sheet();shadows()};
@@ -268,9 +270,10 @@ const start=()=>{
   const bytes=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
   const build=list=>{I=list.shift();$('title').textContent=document.title=I.title;$('warn').hidden=!I.placeholder;if(typeof I.placeholder==='string')$('warn').textContent=I.placeholder;
     bound=new THREE.Box3().setFromPoints([at(I.lot.x[0]-10,I.lot.y[0]-10,0),at(I.lot.x[1]+10,I.lot.y[1]+10,16)]);SIDES=[['N',way(0)],['E',way(90)],['S',way(180)],['W',way(270)]];
-    I.groups.forEach((g,i)=>{first[g.id]=g.options[0].id;const f=document.createElement('fieldset'),l=document.createElement('legend'),d=document.createElement('div');d.id='g'+i;l.textContent=g.name;f.append(l,d);$('picks').append(f);
+    I.groups.forEach((g,i)=>{first[g.id]=g.options[0].id;const f=document.createElement('fieldset'),l=document.createElement('legend'),d=document.createElement('div');d.id='g'+i;f.dataset.id=g.id;l.textContent=g.name;f.append(l,d);$('picks').append(f);
       for(const o of g.options){const b=button('g'+i,o.name,false,()=>choose(g.id,o.id)),s=document.createElement('i');s.textContent=o.sub;b.append(s);b.value=o.id;b.dataset.g=i}});
     for(const v of I.views)button('views',v.name,false,()=>go(v.id)).value=v.id;button('views','Floor plan',false,()=>{flat=true;look()}).value='flat';
+    for(const g of shown())$('picks').append($('picks').querySelector(`[data-id="${g.id}"]`));
     TOGGLES.forEach(([k,n,on])=>{if(k==='utilities'&&!I.utilities.length||k==='shade'&&!list.some(r=>r.layer==='shade'))return;button('layers',n,on,b=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);if(k==='names')names=v;else if(k==='shadows')sun.castShadow=v;else groups[k].visible=v;shadows()});if(groups[k])groups[k].visible=on});
     if(I.groups.length)button('layers','Highlight choices',false,b=>{changes=!changes;b.setAttribute('aria-pressed',changes);tint()});
     for(const [k,n] of [['Jun','June'],['Sep','March or September'],['Dec','December']])button('seasons',n,false,()=>{season=k;setSun()}).value=k;
