@@ -72,11 +72,11 @@ small{font-size:13px;color:var(--soft);flex:1 1 100%}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>
 {
-const VER='233039ce',BYTES=1901555;
+const VER='a7591d53',BYTES=2282297;
 const $=i=>document.getElementById(i), FT=.3048;
 const fail=t=>{$('msg').textContent=t;$('bar').parentNode.hidden=true};
 const LAYERS=['roof','trees','fences','kitchen','furniture','shade','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
-const PAT={'Shingles':2,'Roof tile':2,'Fence':4,'Stone':6,'Pavers':8,'Lawn':9,'Mulch':10,'Leaves':11,'Stucco':12,'Counter':12,'Dry vine':10,'Dry leaves':11,'Yellow leaves':11,'Palm leaves':11,'Groundcover':11,'Lattice':14,'Pool tile':13,'Flagstone':6,'Deck':15,'Concrete':12,'Pale concrete':12};
+const PAT={'Shingles':2,'Roof tile':2,'Fence':4,'Stone':6,'Pavers':8,'Lawn':9,'Mulch':10,'Leaves':11,'Stucco':12,'Counter':12,'Dry vine':10,'Dry leaves':11,'Yellow leaves':11,'Palm leaves':11,'Groundcover':11,'Lattice':14,'Pool tile':13,'Flagstone':6,'Deck':15,'Concrete':12,'Pale concrete':12,'Stone veneer':7,'Granite':12};
 const GL=`
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 h2(vec2 p){float n=h1(p);return vec2(n,h1(p+n*7.1+3.3));}
@@ -181,7 +181,7 @@ const start=()=>{
   const apply=()=>{
     for(const g of I.groups)if(lacks(g.options.find(o=>o.id===pick[g.id])))pick[g.id]=first[g.id];   // a choice that lost what it needs goes back to the first one
     for(const r of recs)r.m.visible=active(r.when);mix=I.mixes.find(m=>same(m.pick,pick));
-    for(const b of document.querySelectorAll('#picks button')){const g=I.groups[b.dataset.g],o=g.options.find(o=>o.id===b.value),n=lacks(o);b.setAttribute('aria-pressed',pick[g.id]===o.id);b.disabled=!!n;b.title=n?`Pick a ${I.groups.find(q=>q.id===n).name.toLowerCase()} first`:''}
+    for(const b of document.querySelectorAll('#picks button')){const g=I.groups[b.dataset.g],o=g.options.find(o=>o.id===b.value),n=lacks(o);b.setAttribute('aria-pressed',pick[g.id]===o.id);b.disabled=!!n;b.title=n?(q=>q.options.length===2?`Pick “${q.options[1].name}” first`:`Pick a ${q.name.toLowerCase()} option first`)(I.groups.find(q=>q.id===n)):''}
     history.replaceState(null,'',mix.id==='today'?location.pathname+location.search:'#'+mix.id);$('reset').hidden=mix.id==='today';
     const b=document.createElement('b');b.textContent=mix.name;$('total').replaceChildren(b,mix.id==='today'&&I.groups.length?'. Pick one from each group; any mix works.':'');
     $('pdf').href='floor-plans/'+mix.id+'.pdf?v='+VER;$('pdfs').href='floor-plans/all-floor-plans.pdf?v='+VER;
