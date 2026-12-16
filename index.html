@@ -64,7 +64,6 @@ h1{font-size:26px}header p{font-size:13px}#warn{font-size:12px}
 #picks{margin-top:2px;gap:8px}#picks>fieldset,footer>fieldset{flex:1 1 100%}legend{margin-bottom:4px}
 #picks>fieldset>div{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #picks button,#picks button:first-child,#picks button:last-child{border-radius:6px;margin:0;padding:5px 9px;font-size:14px;line-height:1.1;min-height:42px}#picks i{font-size:12px}
-#picks>fieldset:first-child>div{grid-template-columns:1fr 1fr 1.25fr}#picks>fieldset:first-child button{padding:5px 7px}
 #sum{margin-top:0;font-size:14px;gap:4px 10px;flex-wrap:nowrap}#sum #total{flex:1}
 #sunbox{gap:4px 12px}#time{flex:1 1 180px;width:auto}#clock{min-width:8ch}
 footer .row{flex-wrap:wrap}footer .row button{min-height:38px;padding:0 11px;font-size:14px}
@@ -93,7 +92,7 @@ footer .row{flex-wrap:wrap}footer .row button{min-height:38px;padding:0 11px;fon
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>
 {
-const VER='f2581802',BYTES=3034711;
+const VER='c48cc130',BYTES=2837197;
 const $=i=>document.getElementById(i), FT=.3048;
 const fail=t=>{$('msg').textContent=t;$('bar').parentNode.hidden=true};
 const LAYERS=['roof','trees','fences','kitchen','furniture','shade','umbrella','stowed','canopy','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['canopy','Canopy pulled out',true],['umbrella','Umbrellas open',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
@@ -281,7 +280,7 @@ const start=()=>{
     for(const [n,x,y,w] of I.labels)tag(n,at(x,y,.2),0,w);for(const [n,x,y,z] of I.utilities)tag(n,at(x,y,z+1.2),1);
     for(const r of list){const p=Float32Array.from(new Int16Array(bytes(r.pos)),v=>v/1000);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(r.idx)),1));
       if(PAT[r.mat]!==11)g=g.toNonIndexed();g.computeVertexNormals();const own=material(r),m=new THREE.Mesh(g,own);if(r.mat==='Glass')glass=own;m.castShadow=r.mat!=='Glass'&&r.layer!=='utilities';m.receiveShadow=true;groups[r.layer].add(m);recs.push({m,own,when:r.when,layer:r.layer})}
-    const named=()=>I.mixes.find(m=>m.id===decodeURIComponent(location.hash.slice(1)))?.pick;addEventListener('hashchange',()=>load(named()||{}));
+    const named=()=>I.mixes.find(m=>m.id===decodeURIComponent(location.hash.slice(1)).replace(/^level(?=-|$)/,'paved'))?.pick;addEventListener('hashchange',()=>load(named()||{}));
     load(named()||{});$('time').value=72;setSun();go(I.views[0].id,true)};
   loop();
   (async()=>{try{
