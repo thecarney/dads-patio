@@ -32,6 +32,7 @@ header p{margin:0;font-size:14px;color:var(--soft)}
 #views{position:absolute;left:14px;top:14px;display:flex;gap:6px;z-index:2}button:disabled{opacity:.5;cursor:default}
 #flat{position:absolute;inset:0;background:#fff;display:grid;grid-template-rows:minmax(0,1fr) auto}#flat svg{width:100%;height:100%;display:block;padding:8px 8px 0}#flat text{font-family:inherit;text-anchor:middle;fill:#241f1b;paint-order:stroke;stroke:#fffc;stroke-width:.3;stroke-linejoin:round}
 #key{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:center;padding:4px 16px 10px;font-size:13px;color:#4a4540}#key span{display:flex;gap:6px;align-items:center}#key i{width:18px;height:12px}
+#oops{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);padding:8px 14px;border-radius:6px;background:#b3261e;color:#fff;font-size:15px;font-weight:600;pointer-events:none;text-align:center;width:max-content;max-width:90%}#oops[hidden]{display:none}@media(max-width:600px){#oops{bottom:66px}}
 #load{position:absolute;inset:auto 20px 24px;max-width:320px;font-size:14px}
 #load i{display:block;height:6px;margin-top:8px;background:var(--line)}#load b{display:block;height:100%;width:0;background:var(--acc)}
 #files a{margin-left:6px;margin-right:10px}
@@ -72,11 +73,12 @@ footer .row{flex-wrap:wrap}footer .row button{min-height:38px;padding:0 11px;fon
 /* phones and small tablets: the options sit in a grid, so a long group never runs off the side */
 @media(max-width:900px){#picks>fieldset{flex:1 1 100%}#picks>fieldset>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}#picks button,#picks button:first-child,#picks button:last-child{border-radius:6px;margin:0;padding:6px 10px;line-height:1.15}}
 </style></head><body>
-<header><h1 id="title">Backyard kitchen</h1><span id="warn" hidden>Placeholder yard, not a real property</span><p id="how"><span class="mouse">Drag to turn, right-drag to move, scroll to zoom. Double-click a spot to center on it.</span><span class="touch">One finger turns, two fingers move and zoom. Double-tap a spot to center on it.</span></p><div id="picks"></div><div id="sum" aria-live="polite"><span id="total"></span><button id="reset" type="button">Back to today</button></div></header>
+<header><h1 id="title">Backyard kitchen</h1><span id="warn" hidden>Placeholder yard, not a real property</span><p id="how"><span class="mouse">Drag to turn, right-drag to move, scroll to zoom. Double-click a spot to center on it.<b class="swing" hidden> Drag an umbrella to swing it.</b></span><span class="touch">One finger turns, two fingers move and zoom. Double-tap a spot to center on it.<b class="swing" hidden> Drag an umbrella to swing it.</b></span></p><div id="picks"></div><div id="sum" aria-live="polite"><span id="total"></span><button id="reset" type="button">Back to today</button></div></header>
 <main>
 <canvas id="c" tabindex="0" aria-label="3D model of the backyard. Drag to orbit, arrow keys to pan, plus and minus to zoom."></canvas>
 <div id="tags" aria-hidden="true"></div>
 <div id="flat" hidden></div>
+<div id="oops" role="status" hidden></div>
 <div id="views" role="group" aria-label="View"></div>
 <div id="nav"><canvas id="globe" tabindex="0" role="application" aria-label="Turn the view. Drag, or use the arrow keys. Click a letter to look from that side."></canvas><span>Drag to turn</span><div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="home" aria-label="Reset the view" title="Reset the view"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10 10 3l7.5 7M5 8.5V17h10V8.5"/></svg></button></div></div>
 <div id="load" role="status"><span id="msg">Loading the model</span><i><b id="bar"></b></i></div>
@@ -92,7 +94,7 @@ footer .row{flex-wrap:wrap}footer .row button{min-height:38px;padding:0 11px;fon
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>
 {
-const VER='d76c76e7',BYTES=2363532;
+const VER='213485ff',BYTES=2298202;
 const $=i=>document.getElementById(i), FT=.3048;
 const fail=t=>{$('msg').textContent=t;$('bar').parentNode.hidden=true};
 const LAYERS=['roof','trees','fences','kitchen','furniture','shade','umbrella','stowed','canopy','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['canopy','Canopy pulled out',true],['umbrella','Umbrellas open',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
@@ -188,7 +190,7 @@ const start=()=>{
   const go=(id,now)=>{const v=I.views.find(v=>v.id===id)||I.views[0];view=v.id;flat=false;eye=!!v.eye;
     const P=at(...v.from),T=at(...v.to);if(!eye)P.sub(T).multiplyScalar(Math.max(1,Math.min(1.25,1.1/cam.aspect))).add(T);
     if(glass)glass.opacity=v.inside?.08:.62;groups.roof.visible=true;fit();look();fly(P,T,now||eye||v.inside)};
-  const look=()=>{$('flat').hidden=!flat;$('nav').hidden=$('tags').hidden=$('how').hidden=flat;for(const e of document.querySelectorAll('.only3d'))e.hidden=flat;for(const b of $('views').children)b.setAttribute('aria-pressed',b.value===(flat?'flat':view));if(flat)sheet();draw()};
+  const look=()=>{$('flat').hidden=!flat;$('nav').hidden=$('tags').hidden=$('how').hidden=flat;for(const e of document.querySelectorAll('.only3d'))e.hidden=flat;for(const b of $('views').children)b.setAttribute('aria-pressed',b.value===(flat?'flat':view));if(flat)sheet();if(mix)mind();draw()};
   const tags=[],tag=(t,p,k,w)=>{const e=document.createElement('span');e.textContent=t;if(k)e.className='util';$('tags').append(e);tags.push({e,p,k,w})};
   const place=()=>{const w=main.clientWidth,h=main.clientHeight,v=new THREE.Vector3();for(const {e,p,k,w} of tags){v.copy(p).project(cam);const on=(k?groups.utilities.visible:names&&active(w))&&v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1;e.hidden=!on;if(on)e.style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,-50%)`}};
   // a condition is terms joined by &: 'layout:L' (that option is picked), '!' negates
@@ -198,12 +200,27 @@ const start=()=>{
   const same=(a,b)=>I.groups.every(g=>a[g.id]===b[g.id]),today=()=>same(pick,first);
   const lacks=o=>(o.needs||[]).find(n=>pick[n]===first[n])||Object.keys(o.only||{}).find(n=>!o.only[n].includes(pick[n]));
   const why=o=>{const n=lacks(o);if(!n)return '';const g=I.groups.find(q=>q.id===n),L=(o.only||{})[n];return L?`Only with: ${L.map(i=>g.options.find(q=>q.id===i).name).join(', ')}`:`Pick a ${g.name.toLowerCase()} other than “${g.options[0].name}” first`};
+  // ---------- umbrellas: they follow the time slider until someone drags one, then that one stays put
+  let held={},bad=new Set();const on=r=>{const h=r.u&&held[r.u.k];return active(r.when,h?{...pick,sun:h.slot}:pick)};
+  const swing=u=>{const [x,y,g]=u.split(',').map(Number);return {k:x+','+y,x,y,g}},off=u=>held[u.k]?held[u.k].a-u.g:0;
+  const seat=r=>{const d=off(r.u)*Math.PI/180,p=at(r.u.x,r.u.y,0);r.m.rotation.y=d;r.m.position.copy(p).sub(p.clone().applyAxisAngle(new THREE.Vector3(0,1,0),d));r.m.updateMatrixWorld()};
+  const cloth=()=>I.shapes.filter(q=>q[0]==='shade'&&q[3]).map(q=>({w:q[1],u:swing(q[3]),q})).filter(o=>on({when:o.w,u:o.u})).map(o=>{const a=off(o.u)*Math.PI/180,c=Math.cos(a),n=Math.sin(a);
+    o.P=o.q[2].slice(1,-1).split('L').map(p=>{const [x,y]=p.split(' ').map(Number),X=x-o.u.x,Y=-y-o.u.y;return [o.u.x+X*c-Y*n,o.u.y+X*n+Y*c]});return o});
+  // gap in feet between two outlines along their widest separating side; negative when they overlap
+  const gap=(A,B)=>{let best=-1e9;for(const P of [A,B])P.forEach((a,i)=>{const b=P[(i+1)%P.length],n=[b[1]-a[1],a[0]-b[0]],l=Math.hypot(...n);if(l<1e-6)return;const f=Q=>Q.map(p=>(p[0]*n[0]+p[1]*n[1])/l),p=f(A),q=f(B);best=Math.max(best,Math.min(...q)-Math.max(...p),Math.min(...p)-Math.max(...q))});return best};
+  const mind=()=>{bad=new Set();const say=new Set(),C=Object.keys(held).length?cloth():[];
+    for(const o of C)if(held[o.u.k]){for(const [k,w,P] of I.keep)if(active(w)&&gap(o.P,P)<(k==='fence'?.5:0)){bad.add(o.u.k);say.add(k==='fence'?'reaches the fence':'hits the '+k)}
+      for(const q of C)if(q!==o&&gap(o.P,q.P)<-.05){bad.add(o.u.k);say.add('hits another umbrella')}}
+    const there=groups.umbrella.visible;$('oops').hidden=!bad.size||!there||flat;$('oops').textContent='This umbrella '+[...say].join(' and ')+'.';
+    const any=recs.some(r=>r.u&&r.layer==='umbrella'&&active(r.when));for(const e of document.querySelectorAll('.swing'))e.hidden=!any||!there;
+    const b=$('layers').querySelector('[value=best]');if(b)b.hidden=!recs.some(r=>r.u&&held[r.u.k]&&on(r))};
+  const BAD=new THREE.MeshStandardMaterial({color:0xb3261e,roughness:.95});
   // new work in orange: all of it while "Highlight choices" is on, or just the piece picked a moment ago
   const HOT=new THREE.MeshStandardMaterial({color:0xa82f06,roughness:.95});
-  const tint=()=>{for(const r of recs)r.m.material=r.when&&(changes||hot.some(h=>r.when.split('&').includes(h)))?HOT:r.own;draw()};
+  const tint=()=>{for(const r of recs)r.m.material=r.u&&bad.has(r.u.k)?BAD:r.when&&(changes||hot.some(h=>r.when.split('&').includes(h)))?HOT:r.own;draw()};
   const apply=()=>{
     for(const g of I.groups)if(lacks(g.options.find(o=>o.id===pick[g.id])))pick[g.id]=first[g.id];   // a choice that lost what it needs goes back to the first one
-    for(const r of recs)r.m.visible=active(r.when);mix=I.mixes.find(m=>same(m.pick,pick));
+    for(const r of recs){r.m.visible=on(r);if(r.u)seat(r)}mix=I.mixes.find(m=>same(m.pick,pick));
     for(const b of document.querySelectorAll('#picks button')){const g=I.groups[b.dataset.g],o=g.options.find(o=>o.id===b.value),n=lacks(o);b.setAttribute('aria-pressed',pick[g.id]===o.id);b.disabled=!!n;b.title=why(o)}
     history.replaceState(null,'',mix.id==='today'?location.pathname+location.search:'#'+mix.id);$('reset').hidden=mix.id==='today';
     const b=document.createElement('b');b.textContent=mix.id==='today'?mix.name:chosen().filter(o=>!Object.values(first).includes(o.id)).map(o=>o.name).join(' + ');$('total').replaceChildren(b,mix.id==='today'&&I.groups.length?'. Pick one from each group; any mix works.':'');
@@ -211,18 +228,18 @@ const start=()=>{
     $('note').replaceChildren(...chosen().filter(o=>o.note).map(o=>{const p=document.createElement('p'),h=document.createElement('b');h.textContent=o.name+'. ';p.append(h,o.note);return p}));
     for(const b of $('views').children){const v=I.views.find(v=>v.id===b.value);b.hidden=!!v&&!active(v.when)}   // some views only make sense with some choices
     if(view&&!active((I.views.find(v=>v.id===view)||{}).when)){if(flat)view=I.views[0].id;else go(I.views[0].id)}
-    {const b=$('layers').querySelector('[value=canopy]');if(b)b.hidden=!pick.shade.startsWith('canopy');const u=$('layers').querySelector('[value=umbrella]');if(u)u.hidden=!recs.some(r=>r.layer==='stowed'&&active(r.when))}
-    tint();place();if(flat)sheet();shadows()};
+    {const b=$('layers').querySelector('[value=canopy]');if(b)b.hidden=pick.shade!=='canopy';const u=$('layers').querySelector('[value=umbrella]');if(u)u.hidden=!recs.some(r=>r.layer==='stowed'&&active(r.when))}
+    mind();tint();place();if(flat)sheet();shadows()};
   const choose=(g,id)=>{if(pick[g]===id)return;pick[g]=id;clearTimeout(choose.t);hot=[g+':'+id];apply();choose.t=setTimeout(()=>{hot=[];tint()},1800)};
-  const load=p=>{Object.assign(pick,first,p);hot=[];apply()};
+  const load=p=>{held={};Object.assign(pick,first,p);hot=[];apply()};
   $('reset').onclick=()=>load({});
   // ---------- flat plan, drawn from the same outlines as the PDFs
   const INKS={lawn:['#eef2e6','Lawn'],bed:['#e3d9cc'],paving:['#e9e5dd','Patio'],water:['#a9cde4','Pool'],room:['#fbfaf7'],wall:['#4a4540','House'],glass:['#4f9cc7','Window or glass door'],fence:['#8d7660'],tree:['#d5e0c4','Tree'],utility:['#e07a10','Utility'],counter:['#c98a5a','Counter'],appliance:['#f4f4f4','Appliance'],play:['#dbe9ec','Ping pong area'],game:['#2c5f86','Ping pong table'],furniture:['#f8e4c4','Furniture'],post:['#6a625a','Post or base'],shade:['none','Shade overhead']};
   const sheet=()=>{const N='http://www.w3.org/2000/svg',el=(n,a,to,t)=>{const e=document.createElementNS(N,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;to.append(e);return e},svg=document.createElementNS(N,'svg'),[x0,x1]=I.plan.x,y1=I.plan.y[1],y0=Math.max(I.plan.y[0],-10),seen=new Set();
     svg.setAttribute('viewBox',`${x0-1} ${-y1-1} ${x1-x0+7} ${y1-y0+2}`);svg.setAttribute('role','img');svg.setAttribute('aria-label','Floor plan: '+mix.name);
     const c=el('clipPath',{id:'cut'},svg);el('rect',{x:x0,y:-y1,width:x1-x0,height:y1-y0},c);const g=el('g',{'clip-path':'url(#cut)'},svg),over=[];
-    for(const [k,w,d] of I.shapes)if(active(w)){seen.add(k);if(k==='shade'){over.push(d);continue}el('path',{d,fill:INKS[k][0],stroke:k==='glass'?INKS[k][0]:'#6f665c','stroke-width':k==='glass'?.35:.06,opacity:k==='tree'?.75:1},g)}
-    for(const d of over)el('path',{d,fill:'none',stroke:'#b4501c','stroke-width':.18,'stroke-dasharray':'.8 .5'},g);
+    for(const [k,w,d,u] of I.shapes)if(on({when:w,u:u&&swing(u)})){seen.add(k);if(k==='shade'){over.push([d,u&&swing(u)]);continue}el('path',{d,fill:INKS[k][0],stroke:k==='glass'?INKS[k][0]:'#6f665c','stroke-width':k==='glass'?.35:.06,opacity:k==='tree'?.75:1},g)}
+    for(const [d,u] of over)el('path',{d,...(u?{transform:`rotate(${-off(u)} ${u.x} ${-u.y})`}:{}),fill:'none',stroke:'#b4501c','stroke-width':.18,'stroke-dasharray':'.8 .5'},g);
     for(const [n,x,y,w] of I.labels)if(active(w)&&x>x0&&x<x1&&y>y0&&y<y1)el('text',{x,y:-y+.4,'font-size':1.3,'font-weight':700},svg,n);
     const na=el('g',{transform:`translate(${x1+3.2} ${-y1+3}) rotate(${-I.site.back_faces_deg})`,fill:'#4a4540'},svg);el('path',{d:'M0-1.6L.8.6L0 .1L-.8.6Z'},na);el('text',{transform:`translate(0 -2.6) rotate(${I.site.back_faces_deg})`,y:.4,'font-size':1.2,'font-weight':700},na,'N');
     const key=document.createElement('div');key.id='key';for(const k in INKS)if(INKS[k][1]&&seen.has(k)){const a=document.createElement('span'),i=document.createElement('i');i.style.background=INKS[k][0];i.style.border=k==='shade'?'2px dashed #b4501c':'1px solid #6f665c';a.append(i,INKS[k][1]);key.append(a)}
@@ -247,6 +264,23 @@ const start=()=>{
     const o=cam.position.clone().sub(ctl.target);o.setLength(Math.max(4,Math.min(o.length(),hit.distance*.75)));const T=hit.point.clone(),P=T.clone().add(o);P.y=Math.max(P.y,.3);fly(P,T)};
   cv.addEventListener('dblclick',e=>center(e.clientX,e.clientY));
   let tap=null;cv.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')return;const n=performance.now();if(tap&&n-tap.t<320&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<24){center(e.clientX,e.clientY);tap=null}else tap={t:n,x:e.clientX,y:e.clientY}});
+  // swinging an umbrella: grab its fabric or arm and drag. Anywhere else, or a second finger, turns the view as usual
+  const aim=e=>{const r=cv.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam)};let sw=null,pass=false;
+  const bearing=e=>{aim(e);const o=ray.ray.origin,d=ray.ray.direction,t=(sw.h-o.y)/d.y;if(!(t>0)||t>120)return null;return Math.atan2(-(o.z+d.z*t-sw.p.z),o.x+d.x*t-sw.p.x)*180/Math.PI};
+  const lift=()=>{const s=sw;sw=null;cv.style.cursor='';return s};
+  main.addEventListener('pointerdown',e=>{if(e.target!==cv||pass)return;
+    if(sw){if(e.pointerId!==sw.id&&e.pointerType==='touch'){const s=lift();if(s.was)held[s.u.k]=s.was;else delete held[s.u.k];apply();pass=true;cv.dispatchEvent(new PointerEvent('pointerdown',s.e));pass=false}return}
+    if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||!e.isPrimary)return;aim(e);const hit=ray.intersectObjects(recs.filter(r=>r.m.visible&&r.m.parent.visible).map(r=>r.m),false)[0],r=hit&&recs.find(r=>r.m===hit.object);if(!r||!r.u||r.layer!=='umbrella')return;
+    e.stopPropagation();tween=null;cv.setPointerCapture(e.pointerId);const p=at(r.u.x,r.u.y,0),a=held[r.u.k]?held[r.u.k].a:r.u.g;
+    sw={id:e.pointerId,u:r.u,p,h:hit.point.y,a,was:held[r.u.k],x:e.clientX,y:e.clientY,moved:false,flatView:Math.abs(ray.ray.direction.y)<.2,near:hit.distance<cam.position.distanceTo(new THREE.Vector3(p.x,hit.point.y,p.z))?1:-1,
+      e:{pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:true,clientX:e.clientX,clientY:e.clientY,button:0,buttons:1,bubbles:true}};sw.b=sw.last=bearing(e);if(sw.b===null)sw.flatView=true;cv.style.cursor='grabbing'},true);
+  cv.addEventListener('pointermove',e=>{
+    if(!sw){if(e.pointerType==='mouse'&&!e.buttons){aim(e);cv.style.cursor=groups.umbrella.visible&&ray.intersectObjects(recs.filter(r=>r.u&&r.layer==='umbrella'&&r.m.visible).map(r=>r.m),false).length?'grab':''}return}
+    if(e.pointerId!==sw.id||!sw.moved&&Math.hypot(e.clientX-sw.x,e.clientY-sw.y)<4)return;sw.moved=true;
+    if(sw.flatView)sw.to=sw.a+(e.clientX-sw.x)*.35*sw.near;   // looking nearly level: left and right swing it
+    else{const b=bearing(e);if(b===null)return;sw.a+=((b-sw.last+540)%360+360)%360-180;sw.last=b;sw.to=sw.a}
+    held[sw.u.k]={a:sw.to,slot:(sw.was||{slot:pick.sun}).slot};for(const r of recs)if(r.u&&r.u.k===sw.u.k){r.m.visible=on(r);seat(r)}mind();tint();shadows()});
+  for(const n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,e=>{if(sw&&e.pointerId===sw.id)lift()});
   // the globe shows which way the camera faces and turns it: drag, arrow keys, or click a letter or the top
   const gc=$('globe'),g2=gc.getContext('2d'),GS=116,GR_=34,spots=[],POLE=[0,1,0];let SIDES=[],bound=null;gc.width=gc.height=GS*2;
   const globe=()=>{const css=getComputedStyle(gc),col=n=>{const p=globe.p||(globe.p=document.body.appendChild(Object.assign(document.createElement('i'),{hidden:true})));p.style.color=`var(${n})`;return getComputedStyle(p).color},ink=col('--ink'),pan=col('--panel'),acc=col('--acc'),soft=col('--soft'),q=cam.quaternion.clone().invert(),v=new THREE.Vector3(),to=(a,k=1)=>{v.set(...a).applyQuaternion(q);return [GS/2+v.x*GR_*k,GS/2-v.y*GR_*k,v.z]};
@@ -274,13 +308,14 @@ const start=()=>{
       for(const o of g.options){const b=button('g'+i,o.name,false,()=>choose(g.id,o.id)),s=document.createElement('i');s.textContent=o.sub;b.append(s);b.value=o.id;b.dataset.g=i}});
     for(const v of I.views)button('views',v.name,false,()=>go(v.id)).value=v.id;button('views','Floor plan',false,()=>{flat=true;look()}).value='flat';
     for(const g of shown())$('picks').append($('picks').querySelector(`[data-id="${g.id}"]`));
-    TOGGLES.forEach(([k,n,on])=>{if(k==='utilities'&&!I.utilities.length||k==='shade'&&!list.some(r=>r.layer==='shade'))return;button('layers',n,on,b=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);if(k==='names')names=v;else if(k==='shadows')sun.castShadow=v;else groups[k].visible=v;if(k==='shade'||k==='canopy'||k==='umbrella'){const on=q=>$('layers').querySelector(`[value=${q}]`).getAttribute('aria-pressed')==='true';groups.canopy.visible=on('shade')&&on('canopy');groups.umbrella.visible=on('shade')&&on('umbrella');groups.stowed.visible=on('shade')&&!on('umbrella')}shadows()}).value=k;if(groups[k])groups[k].visible=on});groups.stowed.visible=false;
+    TOGGLES.forEach(([k,n,on])=>{if(k==='utilities'&&!I.utilities.length||k==='shade'&&!list.some(r=>r.layer==='shade'))return;button('layers',n,on,b=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);if(k==='names')names=v;else if(k==='shadows')sun.castShadow=v;else groups[k].visible=v;if(k==='shade'||k==='canopy'||k==='umbrella'){const on=q=>$('layers').querySelector(`[value=${q}]`).getAttribute('aria-pressed')==='true';groups.canopy.visible=on('shade')&&on('canopy');groups.umbrella.visible=on('shade')&&on('umbrella');groups.stowed.visible=on('shade')&&!on('umbrella');mind()}shadows()}).value=k;if(groups[k])groups[k].visible=on});groups.stowed.visible=false;
+    button('layers','Umbrellas back to best spots',false,()=>{held={};apply()}).value='best';$('layers').querySelector('[value=best]').removeAttribute('aria-pressed');
     if(I.groups.length)button('layers','Highlight choices',false,b=>{changes=!changes;b.setAttribute('aria-pressed',changes);tint()});
     for(const [k,n] of [['Jun','June'],['Sep','March or September'],['Dec','December']])button('seasons',n,false,()=>{season=k;setSun()}).value=k;
     for(const [n,x,y,w] of I.labels)tag(n,at(x,y,.2),0,w);for(const [n,x,y,z] of I.utilities)tag(n,at(x,y,z+1.2),1);
     for(const r of list){const p=Float32Array.from(new Int16Array(bytes(r.pos)),v=>v/1000);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(r.idx)),1));
-      if(PAT[r.mat]!==11)g=g.toNonIndexed();g.computeVertexNormals();const own=material(r),m=new THREE.Mesh(g,own);if(r.mat==='Glass')glass=own;m.castShadow=r.mat!=='Glass'&&r.layer!=='utilities';m.receiveShadow=true;groups[r.layer].add(m);recs.push({m,own,when:r.when,layer:r.layer})}
-    const named=()=>I.mixes.find(m=>m.id===decodeURIComponent(location.hash.slice(1)).replace(/^level(?=-|$)/,'paved').replace(/-(long|across|pair)$/,'-swap').replace(/-recess-(kroof|roof\w+)/,'-recess').replace(/-(kroof|roof(all|pergola|umb))(?=-|$)/,'-canopy'))?.pick;addEventListener('hashchange',()=>load(named()||{}));
+      if(PAT[r.mat]!==11)g=g.toNonIndexed();g.computeVertexNormals();const own=material(r),m=new THREE.Mesh(g,own);if(r.mat==='Glass')glass=own;m.castShadow=r.mat!=='Glass'&&r.layer!=='utilities';m.receiveShadow=true;groups[r.layer].add(m);recs.push({m,own,when:r.when,layer:r.layer,u:r.umb&&swing(r.umb)})}
+    const named=()=>I.mixes.find(m=>m.id===decodeURIComponent(location.hash.slice(1)).replace(/^level(?=-|$)/,'paved').replace(/-(long|across|pair)$/,'-swap').replace('-recess','-peninsula').replace(/-(kroof|roof(all|pergola|umb)|canopyhouse)(?=-|$)/,'-canopy'))?.pick;addEventListener('hashchange',()=>load(named()||{}));
     load(named()||{});$('time').value=72;setSun();go(I.views[0].id,true)};
   loop();
   (async()=>{try{
