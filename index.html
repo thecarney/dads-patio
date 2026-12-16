@@ -93,10 +93,10 @@ footer .row{flex-wrap:wrap}footer .row button{min-height:38px;padding:0 11px;fon
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>
 {
-const VER='b540942b',BYTES=2921028;
+const VER='6ab26766',BYTES=3001287;
 const $=i=>document.getElementById(i), FT=.3048;
 const fail=t=>{$('msg').textContent=t;$('bar').parentNode.hidden=true};
-const LAYERS=['roof','trees','fences','kitchen','furniture','shade','canopy','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['canopy','Canopy pulled out',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
+const LAYERS=['roof','trees','fences','kitchen','furniture','shade','umbrella','stowed','canopy','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['canopy','Canopy pulled out',true],['umbrella','Umbrellas open',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
 const PAT={'Shingles':2,'Roof tile':2,'Fence':4,'Stone':6,'Pavers':8,'Lawn':9,'Mulch':10,'Leaves':11,'Stucco':12,'Counter':12,'Dry vine':10,'Dry leaves':11,'Yellow leaves':11,'Palm leaves':11,'Groundcover':11,'Lattice':14,'Pool tile':13,'Flagstone':6,'Deck':15,'Concrete':12,'Pale concrete':12,'Stone veneer':7,'Granite':12};
 const GL=`
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -212,7 +212,7 @@ const start=()=>{
     $('note').replaceChildren(...chosen().filter(o=>o.note).map(o=>{const p=document.createElement('p'),h=document.createElement('b');h.textContent=o.name+'. ';p.append(h,o.note);return p}));
     for(const b of $('views').children){const v=I.views.find(v=>v.id===b.value);b.hidden=!!v&&!active(v.when)}   // some views only make sense with some choices
     if(view&&!active((I.views.find(v=>v.id===view)||{}).when)){if(flat)view=I.views[0].id;else go(I.views[0].id)}
-    {const b=$('layers').querySelector('[value=canopy]');if(b)b.hidden=!pick.shade.startsWith('canopy')}
+    {const b=$('layers').querySelector('[value=canopy]');if(b)b.hidden=!pick.shade.startsWith('canopy');const u=$('layers').querySelector('[value=umbrella]');if(u)u.hidden=!recs.some(r=>r.layer==='stowed'&&active(r.when))}
     tint();place();if(flat)sheet();shadows()};
   const choose=(g,id)=>{if(pick[g]===id)return;pick[g]=id;clearTimeout(choose.t);hot=[g+':'+id];apply();choose.t=setTimeout(()=>{hot=[];tint()},1800)};
   const load=p=>{Object.assign(pick,first,p);hot=[];apply()};
@@ -275,12 +275,12 @@ const start=()=>{
       for(const o of g.options){const b=button('g'+i,o.name,false,()=>choose(g.id,o.id)),s=document.createElement('i');s.textContent=o.sub;b.append(s);b.value=o.id;b.dataset.g=i}});
     for(const v of I.views)button('views',v.name,false,()=>go(v.id)).value=v.id;button('views','Floor plan',false,()=>{flat=true;look()}).value='flat';
     for(const g of shown())$('picks').append($('picks').querySelector(`[data-id="${g.id}"]`));
-    TOGGLES.forEach(([k,n,on])=>{if(k==='utilities'&&!I.utilities.length||k==='shade'&&!list.some(r=>r.layer==='shade'))return;button('layers',n,on,b=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);if(k==='names')names=v;else if(k==='shadows')sun.castShadow=v;else groups[k].visible=v;if(k==='shade'||k==='canopy'){const on=q=>$('layers').querySelector(`[value=${q}]`).getAttribute('aria-pressed')==='true';groups.canopy.visible=on('shade')&&on('canopy')}shadows()}).value=k;if(groups[k])groups[k].visible=on});
+    TOGGLES.forEach(([k,n,on])=>{if(k==='utilities'&&!I.utilities.length||k==='shade'&&!list.some(r=>r.layer==='shade'))return;button('layers',n,on,b=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);if(k==='names')names=v;else if(k==='shadows')sun.castShadow=v;else groups[k].visible=v;if(k==='shade'||k==='canopy'||k==='umbrella'){const on=q=>$('layers').querySelector(`[value=${q}]`).getAttribute('aria-pressed')==='true';groups.canopy.visible=on('shade')&&on('canopy');groups.umbrella.visible=on('shade')&&on('umbrella');groups.stowed.visible=on('shade')&&!on('umbrella')}shadows()}).value=k;if(groups[k])groups[k].visible=on});groups.stowed.visible=false;
     if(I.groups.length)button('layers','Highlight choices',false,b=>{changes=!changes;b.setAttribute('aria-pressed',changes);tint()});
     for(const [k,n] of [['Jun','June'],['Sep','March or September'],['Dec','December']])button('seasons',n,false,()=>{season=k;setSun()}).value=k;
     for(const [n,x,y,w] of I.labels)tag(n,at(x,y,.2),0,w);for(const [n,x,y,z] of I.utilities)tag(n,at(x,y,z+1.2),1);
     for(const r of list){const p=Float32Array.from(new Int16Array(bytes(r.pos)),v=>v/1000);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(r.idx)),1));
-      if(PAT[r.mat]!==11)g=g.toNonIndexed();g.computeVertexNormals();const own=material(r),m=new THREE.Mesh(g,own);if(r.mat==='Glass')glass=own;m.castShadow=r.mat!=='Glass'&&r.layer!=='utilities';m.receiveShadow=true;groups[r.layer].add(m);recs.push({m,own,when:r.when})}
+      if(PAT[r.mat]!==11)g=g.toNonIndexed();g.computeVertexNormals();const own=material(r),m=new THREE.Mesh(g,own);if(r.mat==='Glass')glass=own;m.castShadow=r.mat!=='Glass'&&r.layer!=='utilities';m.receiveShadow=true;groups[r.layer].add(m);recs.push({m,own,when:r.when,layer:r.layer})}
     const named=()=>I.mixes.find(m=>m.id===decodeURIComponent(location.hash.slice(1)))?.pick;addEventListener('hashchange',()=>load(named()||{}));
     load(named()||{});$('time').value=72;setSun();go(I.views[0].id,true)};
   loop();
