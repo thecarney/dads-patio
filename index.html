@@ -93,7 +93,7 @@ footer .row{flex-wrap:wrap}footer .row button{min-height:38px;padding:0 11px;fon
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js" integrity="sha384-I0DMsfimAPIqWT8lF+oA997gRgdUi3jhidoTq3fN0zmn35smXZukD01FLnsPRU9i" crossorigin="anonymous"></script>
 <script>
 {
-const VER='395a5d1c',BYTES=2832509;
+const VER='b540942b',BYTES=2921028;
 const $=i=>document.getElementById(i), FT=.3048;
 const fail=t=>{$('msg').textContent=t;$('bar').parentNode.hidden=true};
 const LAYERS=['roof','trees','fences','kitchen','furniture','shade','canopy','utilities','existing','house','yard'], TOGGLES=[['shadows','Shadows',true],['shade','Shade structures',true],['canopy','Canopy pulled out',true],['trees','Trees',true],['fences','Fences',true],['existing','Furniture and stored items',true],['utilities','Utilities',false],['names','Labels',false]];
@@ -212,7 +212,7 @@ const start=()=>{
     $('note').replaceChildren(...chosen().filter(o=>o.note).map(o=>{const p=document.createElement('p'),h=document.createElement('b');h.textContent=o.name+'. ';p.append(h,o.note);return p}));
     for(const b of $('views').children){const v=I.views.find(v=>v.id===b.value);b.hidden=!!v&&!active(v.when)}   // some views only make sense with some choices
     if(view&&!active((I.views.find(v=>v.id===view)||{}).when)){if(flat)view=I.views[0].id;else go(I.views[0].id)}
-    {const b=$('layers').querySelector('[value=canopy]');if(b)b.hidden=pick.shade!=='canopy'}
+    {const b=$('layers').querySelector('[value=canopy]');if(b)b.hidden=!pick.shade.startsWith('canopy')}
     tint();place();if(flat)sheet();shadows()};
   const choose=(g,id)=>{if(pick[g]===id)return;pick[g]=id;clearTimeout(choose.t);hot=[g+':'+id];apply();choose.t=setTimeout(()=>{hot=[];tint()},1800)};
   const load=p=>{Object.assign(pick,first,p);hot=[];apply()};
